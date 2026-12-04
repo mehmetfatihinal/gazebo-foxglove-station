@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Jetson Orin Nano (192.168.2.2) <-> Yer İstasyonu Mac (192.168.2.1)
+  tether Ethernet hattı için CycloneDDS unicast profili.
+
+  Kullanım:
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    export CYCLONEDDS_URI=file:///path/to/mergen_ws/docker/dds_tether.xml
+-->
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain Id="any">
+    <General>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>64</MaxAutoParticipantIndex>
+      <Peers>
+        <Peer Address="127.0.0.1"/>
+        <Peer Address="192.168.2.1"/>
+        <Peer Address="192.168.2.2"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>

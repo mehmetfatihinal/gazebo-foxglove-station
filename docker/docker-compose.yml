@@ -1,0 +1,24 @@
+services:
+  mergen_ros2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.humble
+    image: mergen-ros2:humble
+    container_name: mergen_ros2_dev
+    stdin_open: true
+    tty: true
+    environment:
+      - ROS_DOMAIN_ID=42
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    ports:
+      # Foxglove Studio WebSocket bağlantısı: ws://127.0.0.1:8766
+      # (Mac'te 8765 portu başka bir Python servisi tarafından kullanıldığı için 8766'ya eşlendi)
+      - "8766:8765"
+      # TEKNOFEST Yıldızlar Görev 1 Hakem Kullanıcı Arayüzü: http://127.0.0.1:8090
+      - "8090:8090"
+    volumes:
+      - ..:/ros2_ws
+      # İsteğe bağlı: yerel video/model klasörünüz varsa aşağıyı açıp yolunu güncelleyebilirsiniz
+      # - /yol/videolar:/data/videolar:ro
+      # - /yol/modeller:/data/modeller:ro
+    working_dir: /ros2_ws

@@ -1,0 +1,5 @@
+# "idle" | "lane_patrol" | "red_black_track" | "target_lock" | "open_water_buoy"
+string mission_name
+---
+bool success
+string message

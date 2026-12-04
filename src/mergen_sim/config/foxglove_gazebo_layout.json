@@ -1,0 +1,148 @@
+{
+  "configById": {
+    "3D!pool_3d": {
+      "cameraState": {
+        "distance": 5.2,
+        "perspective": true,
+        "phi": 54,
+        "target": [0, 0, 0],
+        "targetOffset": [0.8, 0, -0.3],
+        "thetaOffset": 38,
+        "fovy": 45
+      },
+      "followMode": "follow-position",
+      "followTf": "base_link",
+      "scene": {
+        "backgroundColor": "#081420",
+        "meshUpAxis": "z_up",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.22
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "grid",
+          "layerId": "foxglove.Grid",
+          "size": 24,
+          "divisions": 24,
+          "color": "#1c3852"
+        },
+        "urdf": {
+          "visible": true,
+          "label": "MERGENIYE ROV",
+          "instanceId": "urdf",
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description",
+          "framePrefix": ""
+        }
+      },
+      "topics": {
+        "/sim/world_markers": {
+          "visible": true
+        },
+        "/sonar/scan": {
+          "visible": true,
+          "pointSize": 6,
+          "colorField": "intensity",
+          "colorMode": "colormap",
+          "colorMap": "turbo"
+        }
+      }
+    },
+    "Image!lane_debug": {
+      "imageMode": {
+        "imageTopic": "/perception/lane_debug/compressed"
+      }
+    },
+    "Image!yolo_debug": {
+      "imageMode": {
+        "imageTopic": "/perception/target_debug/compressed"
+      }
+    },
+    "Image!front_cam": {
+      "imageMode": {
+        "imageTopic": "/front_camera/image_raw/compressed"
+      }
+    },
+    "Plot!telemetry": {
+      "paths": [
+        {
+          "value": "/auv/state.depth_m",
+          "enabled": true,
+          "label": "Derinlik (m)"
+        },
+        {
+          "value": "/auv/state.target_depth_m",
+          "enabled": true,
+          "label": "Hedef Derinlik (m)"
+        },
+        {
+          "value": "/auv/state.yaw_deg",
+          "enabled": true,
+          "label": "Pusula (deg)"
+        }
+      ],
+      "showLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp"
+    },
+    "RawMessages!anomalies": {
+      "topicPath": "/perception/anomalies_summary"
+    },
+    "RawMessages!state": {
+      "topicPath": "/auv/state"
+    },
+    "Teleop!manual": {
+      "topic": "/cmd_vel/manual",
+      "publishRate": 10,
+      "upButton": { "field": "linear-x", "value": 0.45 },
+      "downButton": { "field": "linear-x", "value": -0.45 },
+      "leftButton": { "field": "angular-z", "value": 0.5 },
+      "rightButton": { "field": "angular-z", "value": -0.5 }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "first": {
+      "first": "3D!pool_3d",
+      "second": {
+        "first": "Image!lane_debug",
+        "second": {
+          "first": "Image!yolo_debug",
+          "second": "Image!front_cam",
+          "direction": "row",
+          "splitPercentage": 55
+        },
+        "direction": "row",
+        "splitPercentage": 34
+      },
+      "direction": "column",
+      "splitPercentage": 55
+    },
+    "second": {
+      "first": "Plot!telemetry",
+      "second": {
+        "first": "RawMessages!anomalies",
+        "second": {
+          "first": "RawMessages!state",
+          "second": "Teleop!manual",
+          "direction": "column",
+          "splitPercentage": 48
+        },
+        "direction": "column",
+        "splitPercentage": 20
+      },
+      "direction": "column",
+      "splitPercentage": 35
+    },
+    "direction": "row",
+    "splitPercentage": 70
+  }
+}

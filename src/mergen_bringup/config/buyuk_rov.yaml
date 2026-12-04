@@ -1,0 +1,154 @@
+# MERGENIYE BÜYÜK ROV (8 motor, Jetson Orin Nano, Ubuntu 22.04 / ROS 2 Humble)
+# Tüm düğümler için merkezi parametre dosyası
+
+vehicle_bridge_node:
+  ros__parameters:
+    # Gerçek araç (Cube Orange): "ardusub_mavlink" | Masaüstü test: "fake_rov"
+    driver: "ardusub_mavlink"
+    publish_hz: 20.0
+    cmd_timeout_s: 0.6
+    imu_frame_id: "imu_link"
+    # Cube Orange TELEM2 <-> Jetson 40-pin GPIO UART (/dev/ttyTHS1 @ 921600)
+    # Alternatifler: "/dev/cube_orange" (FTDI) veya "udpin:0.0.0.0:14550" (mavlink-router/SITL)
+    mavlink_url: "/dev/ttyTHS1"
+    mavlink_baud: 921600
+    # Deniz suyu = 1025.0 kg/m³ | Tatlı su havuzu = 997.0 kg/m³
+    water_density_kgm3: 1025.0
+    surface_pressure_mbar: 1013.25
+    # "vfr_hud" = Cube Orange'ın kendi Bar30 derinliği (çakışmasız) | "bar30" = yerel SCALED_PRESSURE2 hesabı
+    depth_source: "vfr_hud"
+
+cmd_arbiter_node:
+  ros__parameters:
+    publish_hz: 20.0
+    manual_timeout_s: 0.5
+    manual_override_hold_s: 1.0
+    autonomy_timeout_s: 0.5
+
+joy_teleop_node:
+  ros__parameters:
+    deadzone: 0.12
+    power_scale: 0.7
+
+camera_node:
+  ros__parameters:
+    # Gerçek Jetson tek ön kamera: "/dev/video0" (veya GStreamer hattı)
+    # Simülasyon: "/data/videolar/havuz.mp4" veya "fake"
+    source: "/dev/video0"
+    fps: 20.0
+    width: 640
+    height: 360
+    loop_video: true
+    jpeg_quality: 75
+    frame_id: "front_camera_link"
+    topic_prefix: "/front_camera"
+    publish_raw: true
+    publish_compressed: true
+
+pinger_node:
+  ros__parameters:
+    # 45 kHz hidrofon TDOA kartı: "serial" | "udp" | "fake"
+    connection: "serial"
+    serial_port: "/dev/ttyUSB0"
+    serial_baud: 115200
+    udp_host: "0.0.0.0"
+    udp_port: 9095
+    # Hidrofon dizisi gövdeye açılı takıldıysa derece cinsinden ofset düzeltmesi
+    bearing_offset_deg: 0.0
+    fake_bearing_deg: 0.0
+
+ping360_node:
+  ros__parameters:
+    # Gerçek sonar: "udp" (192.168.2.2:9092) veya "serial" (/dev/ttyUSB0)
+    connection: "fake"
+    udp_host: "192.168.2.2"
+    udp_port: 9092
+    serial_port: "/dev/ttyUSB0"
+    serial_baud: 115200
+    range_m: 20.0
+    sector_center_deg: 0.0
+    sector_width_deg: 120.0
+    intensity_threshold: 120
+    scan_hz: 2.0
+    frame_id: "ping360_link"
+
+lane_detector_node:
+  ros__parameters:
+    # "dark_lane" (siyah kulvar şeridi) | "red_black" (kırmızı-siyah + 90° köşe)
+    mode: "dark_lane"
+    dark_threshold: 70
+    camera_pitch_deg: 60.0
+    camera_fov_h_deg: 50.0
+    publish_debug_image: true
+
+target_detector_node:
+  ros__parameters:
+    model_path: "/ros2_ws/models/yolov8n_trained.pt"
+    imgsz: 640
+    conf_threshold: 0.35
+    iou_threshold: 0.45
+    device: "auto"
+    lock_lost_frames: 20
+    max_fps: 5.0
+    publish_debug_image: true
+
+dead_reckoning_node:
+  ros__parameters:
+    origin_lat: 40.0
+    origin_lon: 29.0
+    magnetic_declination_deg: 6.0
+    max_surge_speed_ms: 1.0
+    max_sway_speed_ms: 0.6
+    publish_hz: 20.0
+
+gorev2_vision_node:
+  ros__parameters:
+    # Sahada/havuzda kodu yeniden derlemeden yalnızca bu eşikleri değiştirerek renk kalibrasyonu yapılabilir!
+    image_topic: "/front_camera/image_raw"
+    output_dir: "/ros2_ws/gorev2_sonuclar"
+    min_votes_per_face: 3
+    # 1) Koyu lacivert-petrol pingerli geçit
+    gate_v_min: 6
+    gate_v_max: 132
+    gate_r_max: 55.0
+    gate_b_minus_r_min: 10.0
+    gate_fill_ratio_max: 0.65
+    # 2) Yeşil dairesel geçiş halkası (Görev 2.2)
+    hoop_h_min: 42
+    hoop_h_max: 86
+    hoop_s_min: 95
+    hoop_v_min: 65
+    hoop_g_minus_r_min: 45.0
+    hoop_g_minus_b_min: 25.0
+    hoop_fill_ratio_max: 0.62
+    # 3) A/B/C Üçgen Prizma yüzleri ve beyaz harf (Görev 2.1)
+    prism_red_h_lo: 6
+    prism_red_h_hi: 168
+    prism_red_s_min: 110
+    prism_red_v_min: 70
+    prism_red_margin: 75.0
+    prism_green_h_min: 42
+    prism_green_h_max: 86
+    prism_green_s_min: 95
+    prism_green_v_min: 65
+    prism_green_r_margin: 45.0
+    prism_green_b_margin: 25.0
+    prism_blue_h_min: 105
+    prism_blue_h_max: 130
+    prism_blue_s_min: 130
+    prism_blue_v_min: 140
+    prism_blue_r_margin: 95.0
+    prism_blue_g_margin: 55.0
+    prism_white_s_max: 85
+    prism_white_v_min: 155
+
+mission_manager_node:
+  ros__parameters:
+    # "idle" | "lane_patrol" | "red_black_track" | "open_water_buoy"
+    initial_mission: "idle"
+    tick_hz: 10.0
+    cruise_depth_m: 1.2
+    expected_corners: 5
+    expected_corner_dirs: [1, -1, -1, 1, 1]
+    origin_lat: 40.0
+    origin_lon: 29.0

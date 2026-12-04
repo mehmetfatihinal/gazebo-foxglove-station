@@ -1,0 +1,124 @@
+{
+  "configById": {
+    "3D!gorev1_3d": {
+      "cameraState": {
+        "distance": 18.0,
+        "perspective": true,
+        "phi": 52,
+        "target": [0, 8, -1],
+        "targetOffset": [0, 0, 0],
+        "thetaOffset": 20,
+        "fovy": 45
+      },
+      "followMode": "follow-position",
+      "followTf": "base_link",
+      "scene": {
+        "backgroundColor": "#071320",
+        "meshUpAxis": "z_up",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.25
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "grid",
+          "layerId": "foxglove.Grid",
+          "size": 40,
+          "divisions": 40,
+          "color": "#1a3550"
+        },
+        "urdf": {
+          "visible": true,
+          "label": "MERGENIYE ROV",
+          "instanceId": "urdf",
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description",
+          "framePrefix": ""
+        }
+      },
+      "topics": {
+        "/sim/world_markers": {
+          "visible": true
+        },
+        "/sonar/scan": {
+          "visible": true,
+          "pointSize": 9,
+          "colorField": "intensity",
+          "colorMode": "colormap",
+          "colorMap": "turbo"
+        }
+      }
+    },
+    "Image!front_cam": {
+      "imageMode": {
+        "imageTopic": "/front_camera/image_raw/compressed"
+      }
+    },
+    "Image!bottom_cam": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      }
+    },
+    "Plot!depth_yaw": {
+      "paths": [
+        { "value": "/auv/state.depth_m", "enabled": true, "label": "Derinlik (m)" },
+        { "value": "/auv/state.target_depth_m", "enabled": true, "label": "Hedef Derinlik (m)" }
+      ],
+      "showLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp"
+    },
+    "RawMessages!mission": {
+      "topicPath": "/mission/status"
+    },
+    "RawMessages!gps": {
+      "topicPath": "/auv/gps"
+    },
+    "Teleop!manual": {
+      "topic": "/cmd_vel/manual",
+      "publishRate": 10,
+      "upButton": { "field": "linear-x", "value": 0.5 },
+      "downButton": { "field": "linear-x", "value": -0.5 },
+      "leftButton": { "field": "angular-z", "value": 0.5 },
+      "rightButton": { "field": "angular-z", "value": -0.5 }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "first": {
+      "first": "3D!gorev1_3d",
+      "second": {
+        "first": "Image!front_cam",
+        "second": "Image!bottom_cam",
+        "direction": "row"
+      },
+      "direction": "column",
+      "splitPercentage": 60
+    },
+    "second": {
+      "first": "Plot!depth_yaw",
+      "second": {
+        "first": "RawMessages!mission",
+        "second": {
+          "first": "RawMessages!gps",
+          "second": "Teleop!manual",
+          "direction": "column",
+          "splitPercentage": 45
+        },
+        "direction": "column",
+        "splitPercentage": 22
+      },
+      "direction": "column",
+      "splitPercentage": 34
+    },
+    "direction": "row",
+    "splitPercentage": 68
+  }
+}

@@ -1,0 +1,4 @@
+float32 delta_deg
+---
+bool success
+string message

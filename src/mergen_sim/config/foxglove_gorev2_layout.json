@@ -1,0 +1,119 @@
+{
+  "configById": {
+    "3D!gorev2_3d": {
+      "cameraState": {
+        "distance": 12.0,
+        "perspective": true,
+        "phi": 58,
+        "target": [0, 0, 0],
+        "targetOffset": [2.0, 0.5, -0.5],
+        "thetaOffset": 30,
+        "fovy": 45
+      },
+      "followMode": "follow-position",
+      "followTf": "base_link",
+      "scene": {
+        "backgroundColor": "#06111c",
+        "meshUpAxis": "z_up",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.22
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "grid",
+          "layerId": "foxglove.Grid",
+          "size": 30,
+          "divisions": 30,
+          "color": "#1a3550"
+        },
+        "urdf": {
+          "visible": true,
+          "label": "MERGENIYE ROV",
+          "instanceId": "urdf",
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description",
+          "framePrefix": ""
+        }
+      },
+      "topics": {
+        "/sim/world_markers": {
+          "visible": true
+        }
+      }
+    },
+    "Image!gorev2_vision": {
+      "imageMode": {
+        "imageTopic": "/perception/gorev2_debug/compressed"
+      }
+    },
+    "Image!prism_unfolding": {
+      "imageMode": {
+        "imageTopic": "/perception/prism_unfolding/compressed"
+      }
+    },
+    "Plot!depth_pinger": {
+      "paths": [
+        { "value": "/auv/state.depth_m", "enabled": true, "label": "Derinlik (m)" },
+        { "value": "/auv/state.target_depth_m", "enabled": true, "label": "Hedef Derinlik (m)" },
+        { "value": "/acoustic/pinger.bearing_deg", "enabled": true, "label": "45 kHz Pinger Kerteriz (deg)" }
+      ],
+      "showLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp"
+    },
+    "RawMessages!mission": {
+      "topicPath": "/mission/status"
+    },
+    "RawMessages!g2_vision": {
+      "topicPath": "/perception/gorev2_json"
+    },
+    "Teleop!manual": {
+      "topic": "/cmd_vel/manual",
+      "publishRate": 10,
+      "upButton": { "field": "linear-x", "value": 0.5 },
+      "downButton": { "field": "linear-x", "value": -0.5 },
+      "leftButton": { "field": "angular-z", "value": 0.5 },
+      "rightButton": { "field": "angular-z", "value": -0.5 }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "first": {
+      "first": "3D!gorev2_3d",
+      "second": {
+        "first": "Image!gorev2_vision",
+        "second": "Image!prism_unfolding",
+        "direction": "row",
+        "splitPercentage": 52
+      },
+      "direction": "column",
+      "splitPercentage": 54
+    },
+    "second": {
+      "first": "Plot!depth_pinger",
+      "second": {
+        "first": "RawMessages!mission",
+        "second": {
+          "first": "RawMessages!g2_vision",
+          "second": "Teleop!manual",
+          "direction": "column",
+          "splitPercentage": 48
+        },
+        "direction": "column",
+        "splitPercentage": 20
+      },
+      "direction": "column",
+      "splitPercentage": 34
+    },
+    "direction": "row",
+    "splitPercentage": 68
+  }
+}
